@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مترجم كلمات إنجليزي → عربي</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- شاشة ترحيبية -->
+  <div class="splash" id="splash">
+    <div class="splash-card">
+      <img class="splash-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Globe_icon.svg/512px-Globe_icon.svg.png" alt="شعار" />
+      <h1>أهلًا بك 👋</h1>
+      <p class="splash-sub">
+        هذا البرنامج <b>مجاني بالكامل</b> وهو <b>صدقة جارية</b> لروح المرحوم
+        <b>حمود ناصر</b>.
+      </p>
+      <button id="startBtn" class="btn primary">ابدأ</button>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Globe_icon.svg/512px-Globe_icon.svg.png" alt="شعار" />
+      <div class="titles">
+        <h1>مترجم كلمات إنجليزي → عربي</h1>
+        <p class="subtitle">مع النطق المكتوب بالعربية + قراءة نص من الصور</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <p class="note">
+        أدخل/ألصق نصًا بالإنجليزية أو ارفع صورة تحتوي على نص. سنقسّم الجملة إلى كلمات،
+        ثم نعرض الترجمة والنطق المكتوب بالعربية لكل كلمة.
+      </p>
+
+      <div class="controls">
+        <input id="inputText" type="text" placeholder="اكتب أو ألصق جملة إنجليزية هنا… مثل: Because his father wasn't at home" />
+        <div class="buttons">
+          <button id="goBtn" class="btn primary">ترجم الجملة</button>
+          <button id="clearBtn" class="btn">مسح</button>
+          <label for="imageUpload" class="btn outline">رفع صورة</label>
+          <input type="file" id="imageUpload" accept="image/*" hidden />
+        </div>
+      </div>
+
+      <div class="helpers">
+        <span id="status" class="status"></span>
+        <div class="save-buttons">
+          <button id="saveCsvBtn" class="btn tiny">حفظ CSV</button>
+          <button id="saveJsonBtn" class="btn tiny">حفظ JSON</button>
+        </div>
+      </div>
+
+      <img id="uploadedImage" alt="الصورة المرفوعة" class="preview" style="display:none;" />
+
+      <div class="table-like" id="results">
+        <div class="row head">
+          <div>الكلمة بالإنجليزية</div>
+          <div>الترجمة بالعربية</div>
+          <div>النطق بالعربية</div>
+        </div>
+        <!-- الصفوف الديناميكية -->
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="small">
+        ملاحظة: النطق بالعربية تقريبي وقد يختلف عن النطق للمتحدثين الأصليين. في حالة ضعف الإنترنت،
+        سنعرض النتائج المتاحة ونكمل الترجمة عند توفر الاتصال.
+      </div>
+    </footer>
+  </main>
+
+  <!-- OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

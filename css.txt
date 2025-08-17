@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مترجم كلمات إنجليزي → عربي مع النطق المكتوب</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      direction: rtl;
+      text-align: right;
+    }
+    .app {
+      max-width: 800px;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin: auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 { font-size: 22px; margin-bottom: 10px; }
+    .note { color: #555; font-size: 14px; margin-bottom: 15px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .controls input[type="text"] { flex: 1; padding: 8px; font-size: 16px; }
+    .controls button, .controls input[type="file"] {
+      padding: 8px 12px; font-size: 16px; cursor: pointer; border: none; border-radius: 4px;
+      background: #3498db; color: white;
+    }
+    .controls .secondary { background: #888; }
+    .table-like { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
+    .row { display: contents; }
+    .row div { padding: 8px; border-bottom: 1px solid #ddd; border-left: 1px solid #ddd; }
+    .row.head { background: #eee; font-weight: bold; }
+    .row div:first-child { border-left: none; }
+    .actions { margin-top: 10px; }
+    .small { font-size: 12px; color: #666; }
+    #uploadedImage { max-width: 100%; display: none; margin-top: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>مترجم كلمات إنجليزي → عربي مع النطق المكتوب</h1>
+    <p class="note">أدخل جملة أو ارفع صورة تحتوي على نص. النتيجة ستظهر مع النطق بالعربية مباشرة.</p>
+
+    <div class="controls">
+      <input id="inputText" type="text" placeholder="أدخل جملة إنجليزية هنا" />
+      <button id="goBtn">ترجم الجملة</button>
+      <button id="clearBtn" class="secondary">مسح النتائج</button>
+      <input type="file" id="imageUpload" accept="image/*" />
+    </div>
+
+    <img id="uploadedImage" alt="الصورة المرفوعة" />
+
+    <div class="table-like" id="results">
+      <div class="row head">
+        <div>الكلمة بالإنجليزية</div>
+        <div>الترجمة بالعربية</div>
+        <div>النطق بالعربية</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="small">النطق تقريبي، قد يختلف عن المتحدثين الأصليين.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    function transliterateToArabic(word) {
+      let map = [
+        ['th', 'ذ'], ['sh', 'ش'], ['ch', 'تش'], ['ph', 'ف'], ['ck', 'ك'],
+        ['qu', 'كو'], ['ee', 'ي'], ['oo', 'و'], ['ou', 'أو'], ['ai', 'اي'], ['au', 'او'],
+        ['a', 'ا'], ['e', 'ي'], ['i', 'ي'], ['o', 'و'], ['u', 'و'],
+        ['b', 'ب'], ['c', 'ك'], ['d', 'د'], ['f', 'ف'], ['g', 'ج'],
+        ['h', 'ه'], ['j', 'ج'], ['k', 'ك'], ['l', 'ل'], ['m', 'م'],
+        ['n', 'ن'], ['p', 'ب'], ['q', 'ق'], ['r', 'ر'], ['s', 'س'],
+        ['t', 'ت'], ['v', 'ف'], ['w', 'و'], ['x', 'كس'], ['y', 'ي'], ['z', 'ز']
+      ];
+      let lower = word.toLowerCase();
+      for (let [en, ar] of map) {
+        lower = lower.replace(new RegExp(en, 'g'), ar);
+      }
+      return lower;
+    }
+
+    async function translateWord(word) {
+      let url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`;
+      let res = await fetch(url);
+      let data = await res.json();
+      return data.responseData.translatedText;
+    }
+
+    async function processText(text) {
+      if (!text) return;
+      let words = text.split(/\s+/);
+      let resultsContainer = document.getElementById('results');
+      resultsContainer.querySelectorAll('.row.data').forEach(r => r.remove());
+
+      for (let word of words) {
+        let arabicTranslation = await translateWord(word);
+        let arabicPron = transliterateToArabic(word);
+
+        let row = document.createElement('div');
+        row.className = 'row data';
+
+        let col1 = document.createElement('div');
+        col1.textContent = word;
+
+        let col2 = document.createElement('div');
+        col2.textContent = arabicTranslation;
+
+        let col3 = document.createElement('div');
+        col3.textContent = arabicPron;
+
+        row.appendChild(col1);
+        row.appendChild(col2);
+        row.appendChild(col3);
+        resultsContainer.appendChild(row);
+      }
+    }
+
+    document.getElementById('goBtn').addEventListener('click', () => {
+      processText(document.getElementById('inputText').value.trim());
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('inputText').value = '';
+      document.querySelectorAll('.row.data').forEach(r => r.remove());
+      document.getElementById('uploadedImage').style.display = 'none';
+    });
+
+    document.getElementById('imageUpload').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById('uploadedImage');
+          img.src = e.target.result;
+          img.style.display = 'block';
+
+          Tesseract.recognize(e.target.result, 'eng').then(({ data: { text } }) => {
+            let extractedText = text.trim().replace(/\s+/g, ' ');
+            document.getElementById('inputText').value = extractedText;
+            processText(extractedText); // ترجمة مباشرة
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+</html>
